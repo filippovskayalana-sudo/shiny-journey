@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Статичные и динамичные упражнения</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background-image: url('assets/background.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding: 20px;
+    color: #1f2937;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2.2rem;
+    color: #1e3a8a;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+    background: rgba(255,255,255,0.9);
+    padding: 15px;
+    border-radius: 15px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 1.2rem;
+    color: #4b5563;
+    margin-bottom: 20px;
+    background: rgba(255,255,255,0.9);
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  .top-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.95);
+    border-radius: 15px;
+    padding: 15px 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .score {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #047857;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-size: 1.2rem;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  button:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+  button:active { transform: translateY(0); }
+
+  .btn-check { background: #10b981; color: white; }
+  .btn-reset { background: #f59e0b; color: white; }
+
+  .zones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 25px;
+    position: relative;
+  }
+
+  .zone {
+    min-height: 340px;
+    border-radius: 20px;
+    padding: 20px;
+    transition: transform 0.2s;
+    position: relative;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  .zone-static {
+    background-image: url('assets/basket-left.png');
+    border: 4px dashed #3b82f6;
+  }
+  .zone-static.drag-over { 
+    transform: scale(1.02);
+    border-color: #1d4ed8;
+  }
+
+  .zone-dynamic {
+    background-image: url('assets/basket-right.png');
+    border: 4px dashed #f97316;
+  }
+  .zone-dynamic.drag-over { 
+    transform: scale(1.02);
+    border-color: #ea580c;
+  }
+
+  .zone-title {
+    font-size: 1.6rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 10px;
+    color: white;
+    background: rgba(0,0,0,0.6);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  }
+
+  .zone-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 160px;
+    padding: 10px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    justify-content: center;
+    align-content: flex-start;
+  }
+
+  .cards-pool {
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    min-height: 200px;
+  }
+
+  .pool-title {
+    font-size: 1.3rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 15px;
+    color: #1e3a8a;
+  }
+
+  .pool-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    min-height: 100px;
+  }
+
+  /* Карточка-монетка */
+  .card {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background-image: url('assets/item.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.5s;
+    font-weight: bold;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    color: #3b2508;
+    text-shadow:
+      1px 1px 0 rgba(255,255,255,0.7),
+      -1px -1px 0 rgba(255,255,255,0.7),
+      1px -1px 0 rgba(255,255,255,0.7),
+      -1px 1px 0 rgba(255,255,255,0.7);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    position: relative;
+    z-index: 10;
+  }
+
+  .card:hover { 
+    transform: translateY(-4px) scale(1.05); 
+    box-shadow: 0 8px 16px rgba(0,0,0,0.4); 
+  }
+  .card.dragging { 
+    opacity: 0.5; 
+    cursor: grabbing; 
+    transform: rotate(8deg) scale(1.1);
+  }
+
+  .card.wrong {
+    animation: shake 0.5s;
+    filter: brightness(0.7) sepia(1) hue-rotate(-30deg) saturate(5);
+  }
+
+  .card.fade-out {
+    opacity: 0;
+    transform: scale(0.3) rotate(360deg);
+    pointer-events: none;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px) rotate(-5deg); }
+    40% { transform: translateX(10px) rotate(5deg); }
+    60% { transform: translateX(-8px) rotate(-3deg); }
+    80% { transform: translateX(8px) rotate(3deg); }
+  }
+
+  .result {
+    margin-top: 20px;
+    padding: 25px;
+    background: rgba(255,255,255,0.97);
+    border-radius: 15px;
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    display: none;
+  }
+
+  .result.show { display: block; }
+
+  .result .emoji { font-size: 3rem; display: block; margin-bottom: 10px; }
+
+  .mistakes-list {
+    margin-top: 15px;
+    text-align: left;
+    display: inline-block;
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    border-radius: 10px;
+    padding: 15px 25px;
+    font-size: 1.1rem;
+    font-weight: normal;
+  }
+
+  .mistakes-list li {
+    margin: 6px 0;
+    list-style: none;
+  }
+
+  .mistakes-list li::before {
+    content: "❌ ";
+  }
+
+  .no-mistakes {
+    color: #047857;
+    font-size: 1.3rem;
+    margin-top: 10px;
+  }
+
+  @media (max-width: 700px) {
+    .zones { grid-template-columns: 1fr; }
+    h1 { font-size: 1.6rem; }
+    .card { width: 130px; height: 130px; font-size: 0.85rem; padding: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>🏃 Статичные и динамичные упражнения 🧘</h1>
+<p class="subtitle">Перетащи монетки-упражнения в нужную корзину</p>
+
+<div class="top-panel">
+  <div class="score">Собрано монеток: <span id="score">0</span> / 15</div>
+  <div class="buttons">
+    <button class="btn-check" onclick="checkAnswers()">✅ Проверить</button>
+    <button class="btn-reset" onclick="resetGame()">🔄 Начать заново</button>
+  </div>
+</div>
+
+<div class="zones">
+  <div class="zone zone-static" id="zone-static">
+    <div class="zone-title">🧘 Статичные упражнения</div>
+    <div class="zone-cards" id="cards-static"></div>
+  </div>
+  <div class="zone zone-dynamic" id="zone-dynamic">
+    <div class="zone-title">🏃 Динамичные упражнения</div>
+    <div class="zone-cards" id="cards-dynamic"></div>
+  </div>
+</div>
+
+<div class="cards-pool">
+  <div class="pool-title">📋 Игровое поле с монетками</div>
+  <div class="pool-cards" id="pool"></div>
+</div>
+
+<div class="result" id="result"></div>
+
+<script>
+  // Карточки с эмодзи
+  const allCards = [
+    { text: "🧘 Планка — удерживать тело ровно", cat: "static" },
+    { text: "🪑 Стульчик у стены — замереть", cat: "static" },
+    { text: "🦩 Поза цапли — стоять на одной ноге", cat: "static" },
+    { text: "🏀 Удерживать мяч в вытянутых руках", cat: "static" },
+    { text: "🚣 Лодочка — поднять руки и ноги и замереть", cat: "static" },
+    { text: "🏋️ Замереть в полуприседе", cat: "static" },
+    { text: "🙇 Наклониться и удерживать позу", cat: "static" },
+    { text: "🦵 Приседания — вверх и вниз", cat: "dynamic" },
+    { text: "🙌 Махи руками вперёд и назад", cat: "dynamic" },
+    { text: "🏃 Бег на месте с высоким подниманием колен", cat: "dynamic" },
+    { text: "🦘 Прыжки на двух ногах", cat: "dynamic" },
+    { text: "🔄 Наклоны туловища влево и вправо", cat: "dynamic" },
+    { text: "💫 Вращение туловища по кругу", cat: "dynamic" },
+    { text: "💪 Отжимания от пола", cat: "dynamic" },
+    { text: "⚡ Подтягивание коленей к груди в прыжке", cat: "dynamic" }
+  ];
+
+  let cards = [];
+  let draggedCard = null;
+  let touchDragCard = null;
+  let touchClone = null;
+  let mistakes = []; // массив ошибок: {text, placedIn}
+
+  const zoneNames = {
+    "static": "🧘 Статичные упражнения",
+    "dynamic": "🏃 Динамичные упражнения"
+  };
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function createCardElement(data, id) {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.textContent = data.text;
+    el.dataset.id = id;
+    el.dataset.cat = data.cat;
+    el.draggable = true;
+
+    el.addEventListener('dragstart', e => {
+      draggedCard = el;
+      el.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    el.addEventListener('dragend', () => {
+      el.classList.remove('dragging');
+      draggedCard = null;
+    });
+
+    el.addEventListener('touchstart', handleTouchStart, { passive: false });
+    el.addEventListener('touchmove', handleTouchMove, { passive: false });
+    el.addEventListener('touchend', handleTouchEnd, { passive: false });
+
+    return el;
+  }
+
+  function handleTouchStart(e) {
+    const touch = e.touches[0];
+    touchDragCard = e.currentTarget;
+    touchDragCard.classList.add('dragging');
+
+    touchClone = touchDragCard.cloneNode(true);
+    touchClone.style.position = 'fixed';
+    touchClone.style.pointerEvents = 'none';
+    touchClone.style.zIndex = '9999';
+    touchClone.style.width = touchDragCard.offsetWidth + 'px';
+    touchClone.style.height = touchDragCard.offsetHeight + 'px';
+    touchClone.style.opacity = '0.85';
+    document.body.appendChild(touchClone);
+
+    moveClone(touch);
+    e.preventDefault();
+  }
+
+  function handleTouchMove(e) {
+    if (!touchClone) return;
+    moveClone(e.touches[0]);
+    e.preventDefault();
+  }
+
+  function moveClone(touch) {
+    touchClone.style.left = (touch.clientX - touchClone.offsetWidth / 2) + 'px';
+    touchClone.style.top = (touch.clientY - touchClone.offsetHeight / 2) + 'px';
+  }
+
+  function handleTouchEnd(e) {
+    if (!touchDragCard) return;
+    const touch = e.changedTouches[0];
+    if (touchClone) {
+      touchClone.style.display = 'none';
+      const target = document.elementFromPoint(touch.clientX, touch.clientY);
+      touchClone.remove();
+      touchClone = null;
+      touchDragCard.classList.remove('dragging');
+
+      const dropZone = target ? target.closest('.zone-cards, #pool') : null;
+      if (dropZone) {
+        dropZone.appendChild(touchDragCard);
+      }
+    }
+    touchDragCard = null;
+  }
+
+  function setupDropZones() {
+    const zones = document.querySelectorAll('.zone-cards, #pool');
+    zones.forEach(zone => {
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        zone.parentElement.classList.add('drag-over');
+      });
+      zone.addEventListener('dragleave', e => {
+        zone.parentElement.classList.remove('drag-over');
+      });
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.parentElement.classList.remove('drag-over');
+        if (draggedCard) {
+          zone.appendChild(draggedCard);
+        }
+      });
+    });
+  }
+
+  function renderCards() {
+    const pool = document.getElementById('pool');
+    pool.innerHTML = '';
+    cards.forEach((data, idx) => {
+      pool.appendChild(createCardElement(data, idx));
+    });
+  }
+
+  function updateScore() {
+    const remaining = document.querySelectorAll('.card').length;
+    const collected = allCards.length - remaining;
+    document.getElementById('score').textContent = collected;
+  }
+
+  function checkAnswers() {
+    const cardsInStatic = document.querySelectorAll('#cards-static .card');
+    const cardsInDynamic = document.querySelectorAll('#cards-dynamic .card');
+    let anyCorrect = false;
+    let anyWrong = false;
+
+    // Проверяем статичную зону
+    cardsInStatic.forEach(card => {
+      if (card.dataset.cat === 'static') {
+        // Верно — монетка исчезает
+        anyCorrect = true;
+        card.classList.add('fade-out');
+        setTimeout(() => card.remove(), 500);
+      } else {
+        // Ошибка — записываем и возвращаем
+        anyWrong = true;
+        mistakes.push({
+          text: card.textContent,
+          placedIn: zoneNames['static']
+        });
+        card.classList.add('wrong');
+        setTimeout(() => {
+          card.classList.remove('wrong');
+          document.getElementById('pool').appendChild(card);
+        }, 700);
+      }
+    });
+
+    // Проверяем динамичную зону
+    cardsInDynamic.forEach(card => {
+      if (card.dataset.cat === 'dynamic') {
+        anyCorrect = true;
+        card.classList.add('fade-out');
+        setTimeout(() => card.remove(), 500);
+      } else {
+        anyWrong = true;
+        mistakes.push({
+          text: card.textContent,
+          placedIn: zoneNames['dynamic']
+        });
+        card.classList.add('wrong');
+        setTimeout(() => {
+          card.classList.remove('wrong');
+          document.getElementById('pool').appendChild(card);
+        }, 700);
+      }
+    });
+
+    // Обновляем счётчик после анимации
+    setTimeout(updateScore, 550);
+
+    // Проверяем, закончилась ли игра
+    setTimeout(() => {
+      const remaining = document.querySelectorAll('.card').length;
+      if (remaining === 0) {
+        showFinalResult();
+      }
+    }, 600);
+  }
+
+  function showFinalResult() {
+    const result = document.getElementById('result');
+    let emoji = '', text = '';
+
+    if (mistakes.length === 0) {
+      emoji = '🏆';
+      text = 'Идеально! Все монетки отсортированы без единой ошибки!';
+      result.innerHTML = `
+        <span class="emoji">${emoji}</span>
+        <div>${text}</div>
+        <div class="no-mistakes">✨ Ты настоящий знаток упражнений! ✨</div>
+      `;
+    } else {
+      emoji = '🎯';
+      text = `Игра завершена! Собрано всех 15 монеток.`;
+      // Считаем уникальные ошибки (по тексту)
+      const uniqueMistakes = {};
+      mistakes.forEach(m => {
+        if (!uniqueMistakes[m.text]) {
+          uniqueMistakes[m.text] = [];
+        }
+        uniqueMistakes[m.text].push(m.placedIn);
+      });
+
+      let listHTML = '<ul class="mistakes-list">';
+      Object.keys(uniqueMistakes).forEach(text => {
+        const zones = [...new Set(uniqueMistakes[text])].join(', ');
+        listHTML += `<li><b>${text}</b> → попало в «${zones}»</li>`;
+      });
+      listHTML += '</ul>';
+
+      const totalMistakes = mistakes.length;
+      result.innerHTML = `
+        <span class="emoji">${emoji}</span>
+        <div>${text}</div>
+        <div style="margin-top:10px;">Всего ошибок за игру: <b>${totalMistakes}</b></div>
+        <div style="margin-top:15px;">Ошиблись на следующих монетках:</div>
+        ${listHTML}
+      `;
+    }
+    result.classList.add('show');
+  }
+
+  function resetGame() {
+    document.getElementById('cards-static').innerHTML = '';
+    document.getElementById('cards-dynamic').innerHTML = '';
+    document.getElementById('score').textContent = '0';
+    document.getElementById('result').classList.remove('show');
+    mistakes = [];
+    cards = shuffle(allCards);
+    renderCards();
+  }
+
+  // Инициализация
+  setupDropZones();
+  resetGame();
+</script>
+
+</body>
+</html>
